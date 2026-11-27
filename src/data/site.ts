@@ -44,7 +44,7 @@ export const siteMeta = {
   title: 'Zigi Code | Elite Software Engineering Agency',
   description:
     'Zigi Code is a solo software engineering consultancy by Nemanja Stanojevic, specializing in high-performance web applications, robust backends, and cloud solutions.',
-  email: 'nemanja@zigicode.com',
+  email: 'nemanja.stanojevic.kv@gmail.com',
 } as const;
 
 export const navLinks: NavLink[] = [
@@ -116,8 +116,8 @@ export const contactChannels: ContactChannel[] = [
   {
     icon: '✉️',
     label: 'Email',
-    displayValue: 'office@zigicode.com',
-    href: 'mailto:office@zigicode.com',
+    displayValue: 'nemanja.stanojevic.kv@gmail.com',
+    href: 'mailto: nemanja.stanojevic.kv@gmail.com',
   },
   // {
   //   // TODO: replace placeholder phone number
