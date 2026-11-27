@@ -38,6 +38,11 @@ export interface SocialLink {
   external: boolean;
 }
 
+export interface Partner {
+  name: string;
+  url: string;
+}
+
 export const siteMeta = {
   brand: 'Zigi Code',
   author: 'Nemanja Stanojevic',
@@ -109,8 +114,7 @@ export const services: ServiceItem[] = [
   },
 ];
 
-// TODO: replace placeholder partners with verified client names
-export const partners: string[] = ['ACME CORP', 'SYNAPSE LABS', 'VERTEX TECH', 'HELIX AI'];
+export const partners: Partner[] = [{ name: 'EKOS GREEN GROUP', url: 'https://ekosgroup.rs/' }];
 
 export const contactChannels: ContactChannel[] = [
   {
