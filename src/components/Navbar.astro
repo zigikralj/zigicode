@@ -1,22 +1,46 @@
 ---
-import '../styles/components/Navbar.css';
+import { Image } from 'astro:assets';
+import logoImg from '../assets/logo.png';
+import { navLinks } from '../data/site';
+
+const base = import.meta.env.BASE_URL;
 ---
+
 <header class="navbar">
   <div class="navbar-container container">
-    <a href="#" class="logo">
-      <img src={`${import.meta.env.BASE_URL}logo.png`} alt="Zigi Code Logo" class="logo-img" />
+    <a href={base} class="logo" aria-label="Zigi Code Home">
+      <Image
+        src={logoImg}
+        alt="Zigi Code Logo"
+        width={300}
+        densities={[1, 2]}
+        quality="high"
+        class="logo-img"
+        loading="eager"
+      />
     </a>
 
     <!-- Desktop Navigation -->
-    <nav class="desktop-menu">
-      <a href="#about" class="nav-link">About</a>
-      <a href="#services" class="nav-link">Services</a>
-      <a href="#portfolio" class="nav-link">Work</a>
-      <a href="#contact" class="btn btn-secondary nav-cta">Contact</a>
+    <nav class="desktop-menu" aria-label="Primary Navigation">
+      {navLinks.map((link) => (
+        <a
+          href={`${base}${link.href}`}
+          class={link.isCta ? 'btn btn-secondary nav-cta' : 'nav-link'}
+        >
+          {link.label}
+        </a>
+      ))}
     </nav>
 
-    <!-- Mobile Hamburguer Button -->
-    <button class="mobile-menu-toggle" aria-label="Toggle Navigation Menu" id="mobile-toggle">
+    <!-- Mobile Hamburger Button -->
+    <button
+      type="button"
+      class="mobile-menu-toggle"
+      aria-label="Toggle Navigation Menu"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      id="mobile-toggle"
+    >
       <span class="bar"></span>
       <span class="bar"></span>
       <span class="bar"></span>
@@ -24,42 +48,222 @@ import '../styles/components/Navbar.css';
   </div>
 
   <!-- Mobile Dropdown Menu -->
-  <nav class="mobile-menu" id="mobile-menu">
-    <a href="#about" class="mobile-nav-link">About</a>
-    <a href="#services" class="mobile-nav-link">Services</a>
-    <a href="#portfolio" class="mobile-nav-link">Work</a>
-    <a href="#contact" class="btn btn-primary mobile-cta">Get in Touch</a>
+  <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile Navigation">
+    {navLinks.map((link) => (
+      <a
+        href={`${base}${link.href}`}
+        class={link.isCta ? 'btn btn-primary mobile-cta' : 'mobile-nav-link'}
+      >
+        {link.mobileLabel ?? link.label}
+      </a>
+    ))}
   </nav>
 </header>
 
-
-
 <script>
-  const toggleBtn = document.getElementById('mobile-toggle');
+  const toggleBtn = document.getElementById('mobile-toggle') as HTMLButtonElement | null;
   const mobileMenu = document.getElementById('mobile-menu');
   const mobileLinks = document.querySelectorAll('.mobile-nav-link, .mobile-cta');
-
-  // Toggle menu
-  toggleBtn?.addEventListener('click', () => {
-    toggleBtn.classList.toggle('active');
-    mobileMenu?.classList.toggle('active');
-  });
-
-  // Close menu when a link is clicked
-  mobileLinks.forEach(link => {
-    link.addEventListener('click', () => {
-      toggleBtn?.classList.remove('active');
-      mobileMenu?.classList.remove('active');
-    });
-  });
-
-  // Scroll detection to add class for styling navbar when scrolled
   const navbar = document.querySelector('.navbar');
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 20) {
-      navbar?.classList.add('scrolled');
-    } else {
-      navbar?.classList.remove('scrolled');
+
+  function setMenuOpen(open: boolean) {
+    if (!toggleBtn || !mobileMenu) return;
+    toggleBtn.classList.toggle('active', open);
+    mobileMenu.classList.toggle('active', open);
+    toggleBtn.setAttribute('aria-expanded', String(open));
+  }
+
+  toggleBtn?.addEventListener('click', () => {
+    const isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+    setMenuOpen(!isExpanded);
+  });
+
+  mobileLinks.forEach((link) => {
+    link.addEventListener('click', () => setMenuOpen(false));
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && toggleBtn?.getAttribute('aria-expanded') === 'true') {
+      setMenuOpen(false);
+      toggleBtn.focus();
     }
   });
+
+  const onScroll = () => {
+    navbar?.classList.toggle('scrolled', window.scrollY > 20);
+  };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
 </script>
+
+<style>
+  .navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--header-height);
+    background: var(--nav-bg);
+    border-bottom: 2px solid var(--nav-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    transition: background 0.3s ease, border-color 0.3s ease;
+  }
+
+  .navbar.scrolled {
+    background: var(--nav-bg-transparent);
+  }
+
+  .navbar-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .logo-img {
+    height: 90px;
+    width: auto;
+    object-fit: contain;
+    animation: flicker 4s infinite;
+  }
+
+  .logo-img:hover {
+    animation: none;
+  }
+
+  .desktop-menu {
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+  }
+
+  .nav-link {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    position: relative;
+    padding: 0.5rem 0;
+  }
+
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent-neon), var(--accent-mint));
+    transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    border-radius: 2px;
+  }
+
+  .nav-link:hover {
+    color: var(--text-primary);
+  }
+
+  .nav-link:hover::after {
+    width: 100%;
+  }
+
+  .nav-cta {
+    padding: 0.5rem 1.2rem;
+    font-size: 0.9rem;
+  }
+
+  .mobile-menu-toggle {
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 24px;
+    height: 18px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    z-index: 1001;
+  }
+
+  .bar {
+    width: 100%;
+    height: 2px;
+    background-color: var(--text-primary);
+    transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease;
+    border-radius: 2px;
+  }
+
+  .mobile-menu {
+    position: absolute;
+    top: var(--header-height);
+    left: 0;
+    width: 100%;
+    background: rgba(14, 15, 17, 0.95);
+    border-bottom: 1px solid var(--nav-border);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 0;
+    gap: 1.5rem;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-20px);
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
+  }
+
+  .mobile-menu.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .mobile-nav-link {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .mobile-nav-link:hover {
+    color: var(--text-primary);
+  }
+
+  .mobile-cta {
+    width: 80%;
+    justify-content: center;
+  }
+
+  @media (max-width: 768px) {
+    .desktop-menu {
+      display: none;
+    }
+
+    .mobile-menu-toggle {
+      display: flex;
+    }
+
+    .mobile-menu-toggle.active .bar:nth-child(1) {
+      transform: translateY(8px) rotate(45deg);
+      background-color: var(--accent-mint);
+    }
+
+    .mobile-menu-toggle.active .bar:nth-child(2) {
+      opacity: 0;
+    }
+
+    .mobile-menu-toggle.active .bar:nth-child(3) {
+      transform: translateY(-8px) rotate(-45deg);
+      background-color: var(--accent-mint);
+    }
+  }
+</style>

@@ -1,0 +1,241 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
+import { siteMeta } from '../../data/site';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({
+    params: { id: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const base = import.meta.env.BASE_URL;
+---
+
+<Layout title={`${project.data.title} | ${siteMeta.brand}`} description={project.data.summary}>
+  <Navbar />
+  <main class="case-study-page">
+    <div class="container case-study-container">
+      <a href={`${base}#portfolio`} class="back-link">&larr; Back to Selected Projects</a>
+
+      <header class="case-study-header glass-panel">
+        <div class="header-meta">
+          <span class="role-badge">{project.data.role}</span>
+          <div class="tags-row">
+            {project.data.tags.map((tag) => (
+              <span class="tag-pill">{tag}</span>
+            ))}
+          </div>
+        </div>
+
+        <h1>{project.data.title}</h1>
+        <p class="case-study-summary">{project.data.summary}</p>
+
+        <ul class="metrics-grid">
+          {project.data.metrics.map((metric) => (
+            <li class="metric-item">{metric}</li>
+          ))}
+        </ul>
+
+        {(project.data.liveUrl || project.data.repoUrl) && (
+          <div class="external-links">
+            {project.data.liveUrl && (
+              <a href={project.data.liveUrl} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                Live Deployment
+              </a>
+            )}
+            {project.data.repoUrl && (
+              <a href={project.data.repoUrl} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                Source Repository
+              </a>
+            )}
+          </div>
+        )}
+      </header>
+
+      <article class="case-study-body glass-panel">
+        <Content />
+      </article>
+
+      <div class="case-study-cta">
+        <a href={`${base}#contact`} class="btn btn-primary">Discuss a Similar Architecture</a>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  .case-study-page {
+    padding: calc(var(--header-height) + 4rem) 0 5rem 0;
+    min-height: 80vh;
+  }
+
+  .case-study-container {
+    max-width: 880px;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent-mint);
+    margin-bottom: 2rem;
+  }
+
+  .back-link:hover {
+    color: var(--accent-neon);
+    transform: translateX(-4px);
+  }
+
+  .case-study-header {
+    padding: 2.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .case-study-header:hover,
+  .case-study-body:hover {
+    transform: none;
+  }
+
+  .header-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .role-badge {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent-mint);
+    background: var(--accent-mint-tint-bg);
+    border: 1px solid var(--accent-mint-tint-border);
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+  }
+
+  .tags-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .tag-pill {
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    background: var(--accent-tint-bg);
+    border: 1px solid var(--accent-tint-border);
+    padding: 0.25rem 0.65rem;
+    border-radius: 6px;
+  }
+
+  .case-study-header h1 {
+    font-size: 2.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .case-study-summary {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    margin-bottom: 2rem;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 1rem;
+    list-style: none;
+  }
+
+  .metric-item {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent-neon);
+    background: var(--accent-tint-bg);
+    border: 1px solid var(--accent-tint-border);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    text-align: center;
+  }
+
+  .external-links {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 1.75rem;
+  }
+
+  .case-study-body {
+    padding: 2.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .case-study-body :global(h2) {
+    font-size: 1.45rem;
+    margin-top: 2rem;
+    margin-bottom: 0.85rem;
+    color: var(--text-primary);
+    display: block;
+  }
+
+  .case-study-body :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .case-study-body :global(p) {
+    margin-bottom: 1.15rem;
+    line-height: 1.75;
+    font-size: 0.98rem;
+  }
+
+  .case-study-body :global(ul) {
+    margin: 0.75rem 0 1.25rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .case-study-body :global(li) {
+    color: var(--text-secondary);
+    line-height: 1.7;
+    font-size: 0.96rem;
+  }
+
+  .case-study-body :global(strong) {
+    color: var(--accent-mint);
+  }
+
+  .case-study-cta {
+    display: flex;
+    justify-content: center;
+  }
+
+  @media (max-width: 768px) {
+    .case-study-header,
+    .case-study-body {
+      padding: 1.75rem;
+    }
+
+    .case-study-header h1 {
+      font-size: 2rem;
+    }
+  }
+</style>

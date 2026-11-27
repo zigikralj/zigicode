@@ -1,6 +1,7 @@
 ---
-import '../styles/components/About.css';
+import { aboutPillars, aboutStats } from '../data/site';
 ---
+
 <section id="about" class="about-section">
   <div class="container">
     <div class="section-title">
@@ -17,41 +18,148 @@ import '../styles/components/About.css';
           I craft robust, performant solutions with a focus on code readability, test coverage, and modern architectural principles. By combining high-performance frameworks like Astro, Next.js, and Swift with serverless, containerized, and secure cloud backends, I help businesses scale with low-latency interfaces.
         </p>
         <div class="about-pillars">
-          <div class="pillar">
-            <span class="pillar-icon">⚡</span>
-            <div>
-              <h4>Performance First</h4>
-              <p>Optimizing metrics for perfect Web Vitals scores and rapid loads.</p>
+          {aboutPillars.map((pillar) => (
+            <div class="pillar">
+              <span class="pillar-icon" aria-hidden="true">{pillar.icon}</span>
+              <div>
+                <h4>{pillar.title}</h4>
+                <p>{pillar.description}</p>
+              </div>
             </div>
-          </div>
-          <div class="pillar">
-            <span class="pillar-icon">🛡️</span>
-            <div>
-              <h4>Secure by Design</h4>
-              <p>Ensuring end-to-end data integrity, secure APIs, and robust auth.</p>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
 
       <div class="about-stats-panel glass-panel">
-        <div class="stat-card">
-          <span class="stat-number gradient-accent">10+</span>
-          <span class="stat-label">Years of Experience</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-number gradient-accent">50+</span>
-          <span class="stat-label">Systems Shipped</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-number gradient-accent">100%</span>
-          <span class="stat-label">Direct Communication</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-number gradient-accent">99.9%</span>
-          <span class="stat-label">Availability Target</span>
-        </div>
+        {aboutStats.map((stat) => (
+          <div class="stat-card">
+            <span class="stat-number gradient-accent">{stat.value}</span>
+            <span class="stat-label">{stat.label}</span>
+          </div>
+        ))}
       </div>
     </div>
   </div>
 </section>
+
+<style>
+  .about-section {
+    background: var(--surface-section-alt);
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 5rem;
+    align-items: center;
+  }
+
+  .about-subtitle {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    color: var(--text-primary);
+  }
+
+  .about-text {
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+    line-height: 1.7;
+  }
+
+  .about-text strong {
+    color: var(--accent-mint);
+    font-weight: 600;
+  }
+
+  .about-pillars {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+  }
+
+  .pillar {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .pillar-icon {
+    font-size: 1.8rem;
+    background: var(--accent-tint-bg);
+    padding: 0.5rem;
+    border-radius: 12px;
+    border: 1px solid var(--accent-tint-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .pillar h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.2rem;
+  }
+
+  .pillar p {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+  }
+
+  .about-stats-panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    padding: 3rem;
+  }
+
+  .about-stats-panel:hover {
+    transform: none;
+    box-shadow: 0 10px 40px -20px var(--accent-neon-glow);
+  }
+
+  .stat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .stat-number {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-label {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+  }
+
+  @media (max-width: 1024px) {
+    .about-grid {
+      gap: 3rem;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .about-grid {
+      grid-template-columns: 1fr;
+      gap: 4rem;
+    }
+
+    .about-stats-panel {
+      padding: 2rem;
+    }
+  }
+</style>

@@ -20,10 +20,19 @@
   --nav-bg: #0e0f11;
   --nav-bg-transparent: #0e0f11e9;
   --nav-border: rgba(0, 255, 102, 0.16);
-  
+
+  /* Surface & Accent Tokens */
+  --surface-section-alt: linear-gradient(180deg, var(--bg-color) 0%, rgba(0, 32, 16, 0.35) 100%);
+  --surface-section-alt-reverse: linear-gradient(180deg, rgba(0, 32, 16, 0.35) 0%, var(--bg-color) 100%);
+  --accent-tint-bg: rgba(0, 255, 102, 0.08);
+  --accent-tint-border: rgba(0, 255, 102, 0.2);
+  --accent-mint-tint-bg: rgba(0, 242, 137, 0.08);
+  --accent-mint-tint-border: rgba(0, 242, 137, 0.2);
+  --accent-soft-glow: rgba(0, 255, 102, 0.12);
+
   /* Fonts */
-  --font-display: 'Orbitron', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-body: 'Fira Code', monospace;
+  --font-display: var(--font-orbitron), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: var(--font-fira-code), monospace;
   
   /* Layout */
   --max-width: 1200px;
@@ -172,7 +181,7 @@ a {
 
 .btn-primary {
   background: linear-gradient(135deg, var(--accent-neon) 0%, var(--accent-mint) 100%);
-  color: white;
+  color: hsl(140, 35%, 5%);
   border: none;
   box-shadow: 0 4px 20px -5px var(--accent-neon-glow);
 }

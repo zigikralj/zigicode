@@ -1,6 +1,7 @@
 ---
-import '../styles/components/Services.css';
+import { services } from '../data/site';
 ---
+
 <section id="services" class="services-section">
   <div class="container">
     <div class="section-title">
@@ -8,95 +9,178 @@ import '../styles/components/Services.css';
     </div>
 
     <div class="services-grid">
-      <!-- Service Card 1 -->
-      <div class="service-card glass-panel">
-        <div class="card-glow"></div>
-        <div class="service-header">
-          <div class="service-icon icon-purple">🖥️</div>
-          <h3>Full-Stack Web Dev</h3>
+      {services.map((service) => (
+        <div class="service-card glass-panel">
+          <div class="card-glow"></div>
+          <div class="service-header">
+            <div class={`service-icon icon-${service.accent}`} aria-hidden="true">
+              {service.icon}
+            </div>
+            <h3>{service.title}</h3>
+          </div>
+          <p class="service-desc">{service.description}</p>
+          <ul class="service-tags">
+            {service.tags.map((tag) => (
+              <li>{tag}</li>
+            ))}
+          </ul>
         </div>
-        <p class="service-desc">
-          Crafting modern, lightning-fast web applications. Utilizing framework choices like Astro and Next.js combined with robust state management to score perfect Core Web Vitals.
-        </p>
-        <ul class="service-tags">
-          <li>Astro</li>
-          <li>Next.js</li>
-          <li>TypeScript</li>
-          <li>CSS Grid</li>
-        </ul>
-      </div>
-
-      <!-- Service Card 2 -->
-      <div class="service-card glass-panel">
-        <div class="card-glow"></div>
-        <div class="service-header">
-          <div class="service-icon icon-cyan">⚙️</div>
-          <h3>Backend & API Systems</h3>
-        </div>
-        <p class="service-desc">
-          Designing scalable, type-safe API endpoints and microservices architectures. Experts in transactional safety, relational database optimization, caching, and robust authentication layers.
-        </p>
-        <ul class="service-tags">
-          <li>Node.js</li>
-          <li>Go</li>
-          <li>PostgreSQL</li>
-          <li>Redis</li>
-        </ul>
-      </div>
-
-      <!-- Service Card 3 -->
-      <div class="service-card glass-panel">
-        <div class="card-glow"></div>
-        <div class="service-header">
-          <div class="service-icon icon-indigo">☁️</div>
-          <h3>Cloud & Devops</h3>
-        </div>
-        <p class="service-desc">
-          Automating continuous integration and continuous deployment pipelines (CI/CD). Configuring secure, scalable, and immutable infrastructure as code (IaC) on AWS or GCP.
-        </p>
-        <ul class="service-tags">
-          <li>Docker</li>
-          <li>AWS</li>
-          <li>GitHub Actions</li>
-          <li>Terraform</li>
-        </ul>
-      </div>
-
-      <!-- Service Card 4 -->
-      <div class="service-card glass-panel">
-        <div class="card-glow"></div>
-        <div class="service-header">
-          <div class="service-icon icon-magenta">📱</div>
-          <h3>Mobile Engineering</h3>
-        </div>
-        <p class="service-desc">
-          Developing native iOS applications using Swift and SwiftUI, delivering pixel-perfect, highly responsive interfaces that match system aesthetics and integrate hardware seamlessly.
-        </p>
-        <ul class="service-tags">
-          <li>Swift</li>
-          <li>SwiftUI</li>
-          <li>Native iOS</li>
-          <li>Combine</li>
-        </ul>
-      </div>
+      ))}
     </div>
   </div>
 </section>
 
-
-
 <script>
-  // Dynamic glow tracking for cards
   const cards = document.querySelectorAll('.service-card');
-  
-  cards.forEach(card => {
-    card.addEventListener('mousemove', (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = (e as MouseEvent).clientX - rect.left;
-      const y = (e as MouseEvent).clientY - rect.top;
-      
-      (card as HTMLElement).style.setProperty('--mouse-x', `${x}px`);
-      (card as HTMLElement).style.setProperty('--mouse-y', `${y}px`);
-    });
+
+  cards.forEach((card) => {
+    card.addEventListener(
+      'mousemove',
+      (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e as MouseEvent).clientX - rect.left;
+        const y = (e as MouseEvent).clientY - rect.top;
+
+        (card as HTMLElement).style.setProperty('--mouse-x', `${x}px`);
+        (card as HTMLElement).style.setProperty('--mouse-y', `${y}px`);
+      },
+      { passive: true },
+    );
   });
 </script>
+
+<style>
+  .services-section {
+    background: var(--bg-color);
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2.5rem;
+  }
+
+  .service-card {
+    position: relative;
+    padding: 3rem 2.5rem;
+    overflow: hidden;
+  }
+
+  .card-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(
+      circle at var(--mouse-x, 0) var(--mouse-y, 0),
+      var(--accent-soft-glow) 0%,
+      transparent 60%
+    );
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .service-card:hover .card-glow {
+    opacity: 1;
+  }
+
+  .service-header {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .service-icon {
+    font-size: 1.8rem;
+    padding: 0.6rem;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    border: 1px solid var(--accent-tint-border);
+  }
+
+  .icon-neon {
+    background: var(--accent-tint-bg);
+    color: var(--accent-neon);
+  }
+
+  .icon-mint {
+    background: var(--accent-mint-tint-bg);
+    color: var(--accent-mint);
+    border-color: var(--accent-mint-tint-border);
+  }
+
+  .icon-emerald {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+    border-color: rgba(16, 185, 129, 0.22);
+  }
+
+  .icon-teal {
+    background: rgba(20, 184, 166, 0.1);
+    color: #2dd4bf;
+    border-color: rgba(20, 184, 166, 0.22);
+  }
+
+  .service-header h3 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .service-desc {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin-bottom: 2rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .service-tags {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    list-style: none;
+    position: relative;
+    z-index: 2;
+  }
+
+  .service-tags li {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 0.3rem 0.8rem;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+  }
+
+  .service-card:hover .service-tags li {
+    border-color: var(--accent-tint-border);
+    color: var(--text-secondary);
+    background: var(--accent-tint-bg);
+  }
+
+  @media (max-width: 900px) {
+    .services-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .service-card {
+      padding: 2rem 1.5rem;
+    }
+  }
+</style>

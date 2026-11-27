@@ -1,122 +1,193 @@
 ---
-import '../styles/components/PenroseStairs.css';
+import { Image } from 'astro:assets';
+import stairsImg from '../assets/stairs.png';
 ---
+
 <div class="stairs-wrapper">
-  <img src={`${import.meta.env.BASE_URL}stairs.png`} alt="Infinite Stairs" class="stairs-bg" />
-  <canvas id="stairs-canvas"></canvas>
+  <Image
+    src={stairsImg}
+    alt="Infinite Stairs"
+    width={900}
+    densities={[1, 2]}
+    class="stairs-bg"
+    loading="eager"
+    fetchpriority="high"
+  />
+  <canvas id="stairs-canvas" aria-hidden="true"></canvas>
 </div>
-
-
 
 <script>
   function initStairs() {
-    const canvas = document.getElementById('stairs-canvas') as HTMLCanvasElement;
-    if (!canvas) return;
+    const canvas = document.getElementById('stairs-canvas') as HTMLCanvasElement | null;
+    if (!canvas || canvas.dataset.initialized === 'true') return;
+    canvas.dataset.initialized = 'true';
+
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Use the native resolution of the original image to prevent stretching
-    canvas.width = 2119;
-    canvas.height = 986;
+    // Half native image dimensions (2119x986 -> 1060x493) for 4x lower GPU fill cost
+    canvas.width = 1060;
+    canvas.height = 493;
 
-    // Load custom SVG orb image from the public folder
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     const orbImg = new Image();
     let isOrbLoaded = false;
-    orbImg.onload = () => {
-      isOrbLoaded = true;
-    };
-    orbImg.src = import.meta.env.BASE_URL + 'orb.svg';
 
-    // Coordinates mapped directly to the 2119x986 space based on your specific step counts
-    // (14 steps total: 2 RB, 2 LB, 5 LT, 5 RT)
-    // You can click on the steps to refine these in the console
     const steps = [
-      { x: 1440, y: 128 }, // Step 0 (Top corner)
-      // Right-Bottom (2 stairs)
-      { x: 1670, y: 289 }, // Step 1
-      { x: 1900, y: 450 }, // Step 2 (Rightmost corner)
-      // Left-Bottom (2 stairs)
-      { x: 1650, y: 615 }, // Step 3
-      { x: 1400, y: 780 }, // Step 4 (Bottom corner)
-      // Left-Top (5 stairs)
-      { x: 1170, y: 710 }, // Step 5
-      { x: 939, y: 640 },  // Step 6
-      { x: 709, y: 570 },  // Step 7
-      { x: 478, y: 500 },  // Step 8
-      { x: 248, y: 430 },  // Step 9 (Leftmost corner)
-      // Right-Top (4 stairs back to top)
-      { x: 486, y: 370 },  // Step 10
-      { x: 725, y: 309 },  // Step 11
-      { x: 963, y: 249 },  // Step 12
-      { x: 1202, y: 188 }  // Step 13
+      { x: 720, y: 64 },   // Step 0 (Top corner)
+      { x: 835, y: 144.5 }, // Step 1
+      { x: 950, y: 225 },  // Step 2 (Rightmost corner)
+      { x: 825, y: 307.5 }, // Step 3
+      { x: 700, y: 390 },  // Step 4 (Bottom corner)
+      { x: 585, y: 355 },  // Step 5
+      { x: 469.5, y: 320 }, // Step 6
+      { x: 354.5, y: 285 }, // Step 7
+      { x: 239, y: 250 },  // Step 8
+      { x: 124, y: 215 },  // Step 9 (Leftmost corner)
+      { x: 243, y: 185 },  // Step 10
+      { x: 362.5, y: 154.5 }, // Step 11
+      { x: 481.5, y: 124.5 }, // Step 12
+      { x: 601, y: 94 },   // Step 13
     ];
 
     let speedMultiplier = 1;
     let hoverState = false;
     let orbProgress = 0;
 
-    const wrapper = canvas.closest('.stairs-wrapper');
-    wrapper?.addEventListener('mouseenter', () => hoverState = true);
-    wrapper?.addEventListener('mouseleave', () => hoverState = false);
-
-    // Coordinate helper: logs x,y when clicked to make positioning the orb trivial
-    canvas.addEventListener('click', (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const clickX = Math.round(((e.clientX - rect.left) / rect.width) * canvas.width);
-      const clickY = Math.round(((e.clientY - rect.top) / rect.height) * canvas.height);
-      console.log(`Clicked step coordinate: { x: ${clickX}, y: ${clickY} }`);
-    });
-
     function getOrbPosition(progress: number): { x: number; y: number } {
       const currentIdx = Math.floor(progress) % steps.length;
       const nextIdx = (currentIdx + 1) % steps.length;
-      
+
       const p1 = steps[currentIdx];
       const p2 = steps[nextIdx];
       const t = progress - Math.floor(progress);
-      
+
       const x = p1.x + (p2.x - p1.x) * t;
-      const bounce = Math.sin(t * Math.PI) * -70; // scaled bounce hop animation (higher)
-      const y = p1.y + (p2.y - p1.y) * t + bounce - 32; // scaled offset slightly above the step surface
-      
+      const bounce = Math.sin(t * Math.PI) * -35;
+      const y = p1.y + (p2.y - p1.y) * t + bounce - 16;
+
       return { x, y };
     }
 
-    function render() {
+    function drawFrame() {
       if (!ctx || !canvas) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Update speed (slower overall)
+      const orbPos = getOrbPosition(orbProgress);
+
+      if (isOrbLoaded) {
+        const size = hoverState ? 64 : 50;
+        ctx.shadowColor = '#00ff66';
+        ctx.shadowBlur = hoverState ? 20 : 10;
+        ctx.drawImage(orbImg, orbPos.x - size / 2, orbPos.y - size / 2, size, size);
+      } else {
+        ctx.beginPath();
+        ctx.arc(orbPos.x, orbPos.y, 8, 0, Math.PI * 2);
+        ctx.fillStyle = '#00ff66';
+        ctx.shadowColor = '#00ff66';
+        ctx.shadowBlur = hoverState ? 16 : 8;
+        ctx.fill();
+      }
+    }
+
+    orbImg.onload = () => {
+      isOrbLoaded = true;
+      if (prefersReducedMotion) {
+        drawFrame();
+      }
+    };
+    orbImg.src = `${import.meta.env.BASE_URL}orb.svg`;
+
+    if (prefersReducedMotion) {
+      drawFrame();
+      return;
+    }
+
+    const wrapper = canvas.closest('.stairs-wrapper');
+    wrapper?.addEventListener('mouseenter', () => {
+      hoverState = true;
+    });
+    wrapper?.addEventListener('mouseleave', () => {
+      hoverState = false;
+    });
+
+    let rafId = 0;
+    let isVisible = true;
+
+    function render() {
+      if (!isVisible) {
+        rafId = 0;
+        return;
+      }
+
       const targetSpeed = hoverState ? 1.4 : 0.8;
       speedMultiplier += (targetSpeed - speedMultiplier) * 0.1;
       orbProgress += 0.02 * speedMultiplier;
       if (orbProgress >= steps.length) orbProgress = 0;
 
-      // Draw the orb SVG image on the canvas
-      const orbPos = getOrbPosition(orbProgress);
-
-      if (isOrbLoaded) {
-        // Draw the neon SVG core scaled (size 64px to represent the 32px radius)
-        const size = hoverState ? 128 : 100;
-        ctx.shadowColor = '#00ff66';
-        ctx.shadowBlur = hoverState ? 40 : 20;
-        ctx.drawImage(orbImg, orbPos.x - size / 2, orbPos.y - size / 2, size, size);
-      } else {
-        // Fallback to neon green circle if loading
-        ctx.beginPath();
-        ctx.arc(orbPos.x, orbPos.y, 16, 0, Math.PI * 2);
-        ctx.fillStyle = '#00ff66';
-        ctx.shadowColor = '#00ff66';
-        ctx.shadowBlur = hoverState ? 32 : 16;
-        ctx.fill();
-      }
-
-      requestAnimationFrame(render);
+      drawFrame();
+      rafId = requestAnimationFrame(render);
     }
 
-    render();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        isVisible = entry.isIntersecting;
+        if (isVisible && !rafId) {
+          rafId = requestAnimationFrame(render);
+        } else if (!isVisible && rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { threshold: 0 },
+    );
+
+    observer.observe(canvas);
+    rafId = requestAnimationFrame(render);
   }
 
-  document.addEventListener('DOMContentLoaded', initStairs);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initStairs, { once: true });
+  } else {
+    initStairs();
+  }
   document.addEventListener('astro:page-load', initStairs);
 </script>
+
+<style>
+  .stairs-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 800px;
+    aspect-ratio: 2119 / 986;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: transparent;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  }
+
+  .stairs-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+
+  #stairs-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+  }
+</style>

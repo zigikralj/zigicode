@@ -1,4 +1,6 @@
 ---
+import { Font } from 'astro:assets';
+import { siteMeta } from '../data/site';
 import '../styles/global.css';
 
 interface Props {
@@ -6,10 +8,15 @@ interface Props {
   description?: string;
 }
 
-const { 
-  title = "Zigi Code | Elite Software Engineering Agency", 
-  description = "Zigi Code is a solo software engineering consultancy by Nemanja Stanojevic, specializing in high-performance web applications, robust backends, and cloud solutions."
+const {
+  title = siteMeta.title,
+  description = siteMeta.description,
 } = Astro.props;
+
+const canonicalURL = new URL(
+  Astro.url.pathname,
+  Astro.site ?? 'https://zigikralj.github.io',
+);
 ---
 
 <!DOCTYPE html>
@@ -17,51 +24,55 @@ const {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
     <meta name="generator" content={Astro.generator} />
-    
+
     <!-- SEO Metadata -->
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="robots" content="index, follow" />
-    
+    <link rel="canonical" href={canonicalURL} />
+
     <!-- OpenGraph -->
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://zigicode.com" />
-    
-    <!-- Google Fonts: Orbitron & Fira Code -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <meta property="og:url" content={canonicalURL} />
+
+    <!-- Self-hosted Fonts via Astro Fonts API -->
+    <Font cssVariable="--font-orbitron" preload />
+    <Font cssVariable="--font-fira-code" preload />
   </head>
   <body>
     <slot />
 
     <script>
-      // Scroll reveal Intersection Observer for section headers
-      const observerOptions = {
-        root: null,
-        rootMargin: '0px 0px -10% 0px', // Trigger slightly before the section reaches the middle
-        threshold: 0.15 // Trigger when 15% of the section is visible
-      };
+      const sections = document.querySelectorAll('section');
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('in-view');
-          } else {
-            // Remove class when scrolled out to allow re-triggering the animation
-            entry.target.classList.remove('in-view');
-          }
+      if (prefersReducedMotion) {
+        sections.forEach((section) => section.classList.add('in-view'));
+      } else {
+        const observerOptions = {
+          root: null,
+          rootMargin: '0px 0px -10% 0px',
+          threshold: 0.15,
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in-view');
+            } else {
+              entry.target.classList.remove('in-view');
+            }
+          });
+        }, observerOptions);
+
+        sections.forEach((section) => {
+          observer.observe(section);
         });
-      }, observerOptions);
-
-      // Observe all sections
-      document.querySelectorAll('section').forEach((section) => {
-        observer.observe(section);
-      });
+      }
     </script>
   </body>
 </html>

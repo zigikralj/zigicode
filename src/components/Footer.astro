@@ -1,33 +1,151 @@
 ---
-import '../styles/components/Footer.css';
+import { Image } from 'astro:assets';
+import logoImg from '../assets/logo.png';
+import { navLinks, siteMeta, socialLinks } from '../data/site';
+
+const base = import.meta.env.BASE_URL;
+const footerNavLinks = navLinks.filter((link) => !link.isCta);
 ---
+
 <footer class="footer">
   <div class="footer-container container">
     <div class="footer-brand">
-        <a href="#" class="logo">
-          <img src={`${import.meta.env.BASE_URL}logo.png`} alt="Zigi Code Logo" class="logo-img" />
-        </a>
+      <a href={base} class="logo" aria-label="Zigi Code Home">
+        <Image
+          src={logoImg}
+          alt="Zigi Code Logo"
+          width={300}
+          densities={[1, 2]}
+          quality="high"
+          class="logo-img"
+        />
+      </a>
       <p class="footer-tagline">Crafting elite, high-performance software solutions.</p>
     </div>
 
     <div class="footer-links">
       <div class="link-group">
         <h4>Navigation</h4>
-        <a href="#about">About</a>
-        <a href="#services">Services</a>
-        <a href="#portfolio">Work</a>
+        {footerNavLinks.map((link) => (
+          <a href={`${base}${link.href}`}>{link.label}</a>
+        ))}
       </div>
-      
+
       <div class="link-group">
         <h4>Socials</h4>
-        <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        <a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="#contact">Contact</a>
+        {socialLinks.map((link) => (
+          <a
+            href={link.external ? link.href : `${base}${link.href}`}
+            target={link.external ? '_blank' : undefined}
+            rel={link.external ? 'noopener noreferrer' : undefined}
+          >
+            {link.label}
+          </a>
+        ))}
       </div>
     </div>
   </div>
-  
+
   <div class="footer-bottom container">
-    <p class="copyright">&copy; {new Date().getFullYear()} <span>Zigi Code</span>. All rights reserved. Designed with precision.</p>
+    <p class="copyright">
+      &copy; {new Date().getFullYear()} <span>{siteMeta.brand}</span>. All rights reserved. Designed with precision.
+    </p>
   </div>
 </footer>
+
+<style>
+  .footer {
+    background: var(--nav-bg-transparent);
+    border-top: 1px solid var(--nav-border);
+    padding: 4rem 0 2rem 0;
+    margin-top: 4rem;
+  }
+
+  .footer-container {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 3rem;
+    margin-bottom: 3rem;
+  }
+
+  .footer-brand {
+    max-width: 320px;
+  }
+
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .logo-img {
+    height: 90px;
+    width: auto;
+    object-fit: contain;
+  }
+
+  .footer-tagline {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 4rem;
+  }
+
+  .link-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .link-group h4 {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+  }
+
+  .link-group a {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+
+  .link-group a:hover {
+    color: var(--accent-mint);
+    transform: translateX(2px);
+  }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    padding-top: 2rem;
+    display: flex;
+    justify-content: center;
+  }
+
+  .copyright {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .copyright span {
+    color: var(--accent-mint);
+    font-weight: 500;
+    animation: flicker 4s infinite;
+  }
+
+  @media (max-width: 768px) {
+    .footer-container {
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    .footer-links {
+      gap: 3rem;
+    }
+  }
+</style>

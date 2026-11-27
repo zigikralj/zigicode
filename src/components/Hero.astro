@@ -1,7 +1,6 @@
 ---
 import CanvasDots from './CanvasDots.astro';
 import PenroseStairs from './PenroseStairs.astro';
-import '../styles/components/Hero.css';
 ---
 
 <section class="hero-wrapper" id="hero">
@@ -31,8 +30,8 @@ import '../styles/components/Hero.css';
       <PenroseStairs />
     </div>
   </div>
-  
-  <div class="scroll-indicator">
+
+  <div class="scroll-indicator" aria-hidden="true">
     <span class="mouse-icon">
       <span class="wheel"></span>
     </span>
@@ -40,46 +39,280 @@ import '../styles/components/Hero.css';
   </div>
 </section>
 
-
-
 <script>
-  // Fallback for browsers that don't support scroll-driven CSS animations (e.g., Firefox)
-  if (!CSS.supports('(animation-timeline: view()) and (animation-range: entry)')) {
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const supportsScrollTimeline = CSS.supports('(animation-timeline: view()) and (animation-range: entry)');
+
+  if (!prefersReducedMotion && !supportsScrollTimeline) {
     const hero = document.getElementById('hero');
-    const layerBg = document.querySelector('.layer-bg') as HTMLElement;
-    const layerText = document.querySelector('.layer-text') as HTMLElement;
-    const layerGraphic = document.querySelector('.layer-graphic') as HTMLElement;
+    const layerBg = document.querySelector('.layer-bg') as HTMLElement | null;
+    const layerText = document.querySelector('.layer-text') as HTMLElement | null;
+    const layerGraphic = document.querySelector('.layer-graphic') as HTMLElement | null;
 
     if (hero) {
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            window.addEventListener('scroll', onScroll);
-          } else {
-            window.removeEventListener('scroll', onScroll);
-          }
-        });
-      }, { threshold: 0 });
+      let rafId = 0;
 
-      observer.observe(hero);
-
-      function onScroll() {
-        if (!hero) return;
+      const applyParallax = () => {
+        rafId = 0;
         const scrollY = window.scrollY;
         const heroHeight = hero.offsetHeight;
-        
-        // Calculate scroll ratio (0 when scroll is at top, 1 when hero scrolls out of view)
-        if (scrollY <= heroHeight) {
+
+        if (heroHeight > 0 && scrollY <= heroHeight) {
           const ratio = scrollY / heroHeight;
-          
-          // Apply staggered translates matching keyframes
           if (layerBg) layerBg.style.transform = `translateY(${ratio * 120}px)`;
           if (layerText) layerText.style.transform = `translateY(${ratio * 80}px)`;
           if (layerGraphic) layerGraphic.style.transform = `translateY(${ratio * -40}px)`;
         }
-      }
-      
-      onScroll(); // initial render
+      };
+
+      const onScroll = () => {
+        if (!rafId) {
+          rafId = requestAnimationFrame(applyParallax);
+        }
+      };
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              window.addEventListener('scroll', onScroll, { passive: true });
+              onScroll();
+            } else {
+              window.removeEventListener('scroll', onScroll);
+              if (rafId) {
+                cancelAnimationFrame(rafId);
+                rafId = 0;
+              }
+            }
+          });
+        },
+        { threshold: 0 },
+      );
+
+      observer.observe(hero);
+      applyParallax();
     }
   }
 </script>
+
+<style>
+  .hero-wrapper {
+    position: relative;
+    height: 100vh;
+    min-height: 750px;
+    display: flex;
+    align-items: center;
+    overflow: clip;
+    background-color: var(--bg-color);
+    padding-top: var(--header-height);
+    view-timeline: --hero-timeline;
+  }
+
+  .hero-container {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: center;
+    gap: 4rem;
+    width: 100%;
+    z-index: 10;
+    position: relative;
+    pointer-events: none;
+  }
+
+  .layer-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .layer-text,
+  .layer-graphic {
+    pointer-events: auto;
+  }
+
+  .parallax-layer {
+    transition: transform 0.1s ease-out;
+  }
+
+  .badge {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent-mint);
+    background: var(--accent-mint-tint-bg);
+    border: 1px solid var(--accent-mint-tint-border);
+    padding: 0.4rem 1.2rem;
+    border-radius: 50px;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 0 15px var(--accent-soft-glow);
+  }
+
+  .hero-title {
+    font-size: 3.8rem;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.03em;
+  }
+
+  .hero-desc {
+    font-size: 1.15rem;
+    color: var(--text-secondary);
+    max-width: 540px;
+    margin-bottom: 2.5rem;
+    line-height: 1.7;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .scroll-indicator {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    z-index: 10;
+    pointer-events: none;
+    opacity: 0.6;
+    animation: pulseScroll 2s infinite;
+  }
+
+  .mouse-icon {
+    width: 20px;
+    height: 32px;
+    border: 2px solid var(--text-muted);
+    border-radius: 12px;
+    position: relative;
+  }
+
+  .wheel {
+    width: 3px;
+    height: 6px;
+    background-color: var(--accent-mint);
+    border-radius: 2px;
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    animation: scrollWheel 1.5s infinite;
+  }
+
+  .scroll-indicator .label {
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  @keyframes scrollWheel {
+    0% {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, 8px);
+    }
+  }
+
+  @keyframes pulseScroll {
+    0%,
+    100% {
+      opacity: 0.4;
+    }
+    50% {
+      opacity: 0.8;
+    }
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes parallaxBg {
+      to {
+        transform: translateY(120px);
+      }
+    }
+    @keyframes parallaxText {
+      to {
+        transform: translateY(80px);
+      }
+    }
+    @keyframes parallaxGraphic {
+      to {
+        transform: translateY(-40px);
+      }
+    }
+
+    .layer-bg {
+      animation-name: parallaxBg;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --hero-timeline;
+      animation-range: exit 0% exit 100%;
+    }
+
+    .layer-text {
+      animation-name: parallaxText;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --hero-timeline;
+      animation-range: exit 0% exit 100%;
+    }
+
+    .layer-graphic {
+      animation-name: parallaxGraphic;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --hero-timeline;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .hero-title {
+      font-size: 3rem;
+    }
+    .hero-container {
+      gap: 2rem;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .hero-wrapper {
+      height: auto;
+      min-height: auto;
+      padding: 8rem 0 4rem 0;
+    }
+
+    .hero-container {
+      grid-template-columns: 1fr;
+      text-align: center;
+      gap: 3rem;
+    }
+
+    .hero-desc {
+      margin: 0 auto 2rem auto;
+    }
+
+    .hero-actions {
+      justify-content: center;
+    }
+
+    .scroll-indicator {
+      display: none;
+    }
+  }
+</style>
