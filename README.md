@@ -16,7 +16,7 @@ Solo software engineering consultancy portfolio and landing page for **Zigi Code
 | Command | Action |
 | :--- | :--- |
 | `npm install` | Install dependencies |
-| `npm run dev` | Start local dev server at `localhost:4321/zigicode/` |
+| `npm run dev` | Start local dev server at `localhost:4321/` |
 | `npm run check` | Run TypeScript & Astro diagnostics (`astro check`) |
 | `npm run build` | Build production static site to `./dist/` |
 | `npm run preview` | Preview the production build locally |

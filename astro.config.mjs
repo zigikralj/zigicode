@@ -3,8 +3,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://zigikralj.github.io',
-  base: '/zigicode/',
+  site: 'https://zigicode.dev',
   output: 'static',
   fonts: [
     {
