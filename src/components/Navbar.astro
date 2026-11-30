@@ -89,6 +89,23 @@ const base = import.meta.env.BASE_URL;
     }
   });
 
+  document.addEventListener('click', (e) => {
+    if (
+      toggleBtn?.getAttribute('aria-expanded') === 'true' &&
+      e.target instanceof Node &&
+      !navbar?.contains(e.target)
+    ) {
+      setMenuOpen(false);
+    }
+  });
+
+  const desktopMedia = window.matchMedia('(min-width: 769px)');
+  desktopMedia.addEventListener('change', (e) => {
+    if (e.matches) {
+      setMenuOpen(false);
+    }
+  });
+
   const onScroll = () => {
     navbar?.classList.toggle('scrolled', window.scrollY > 20);
   };
@@ -102,7 +119,8 @@ const base = import.meta.env.BASE_URL;
     top: 0;
     left: 0;
     width: 100%;
-    height: var(--header-height);
+    height: calc(var(--header-height) + env(safe-area-inset-top, 0px));
+    padding-top: env(safe-area-inset-top, 0px);
     background: var(--nav-bg);
     border-bottom: 2px solid var(--nav-border);
     backdrop-filter: blur(12px);
@@ -121,6 +139,7 @@ const base = import.meta.env.BASE_URL;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 1rem;
     width: 100%;
   }
 
@@ -128,6 +147,16 @@ const base = import.meta.env.BASE_URL;
     display: flex;
     align-items: center;
     margin-bottom: 1rem;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  .logo:focus-visible,
+  .nav-link:focus-visible,
+  .mobile-menu-toggle:focus-visible,
+  .mobile-nav-link:focus-visible {
+    outline: 2px solid var(--accent-neon);
+    outline-offset: 2px;
   }
 
   .logo-img {
@@ -185,8 +214,11 @@ const base = import.meta.env.BASE_URL;
     display: none;
     flex-direction: column;
     justify-content: space-between;
-    width: 24px;
-    height: 18px;
+    width: 44px;
+    height: 44px;
+    padding: 13px 10px;
+    flex-shrink: 0;
+    border-radius: 8px;
     background: transparent;
     border: none;
     cursor: pointer;
@@ -203,9 +235,12 @@ const base = import.meta.env.BASE_URL;
 
   .mobile-menu {
     position: absolute;
-    top: var(--header-height);
+    top: 100%;
     left: 0;
     width: 100%;
+    max-height: calc(100dvh - var(--header-height) - env(safe-area-inset-top, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
     background: rgba(14, 15, 17, 0.95);
     border-bottom: 1px solid var(--nav-border);
     backdrop-filter: blur(20px);
@@ -213,10 +248,11 @@ const base = import.meta.env.BASE_URL;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 2rem 0;
-    gap: 1.5rem;
+    padding: 1.25rem max(1rem, env(safe-area-inset-right, 0px)) calc(1.75rem + env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
+    gap: 0.5rem;
     opacity: 0;
     visibility: hidden;
+    pointer-events: none;
     transform: translateY(-20px);
     transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
   }
@@ -224,6 +260,7 @@ const base = import.meta.env.BASE_URL;
   .mobile-menu.active {
     opacity: 1;
     visibility: visible;
+    pointer-events: auto;
     transform: translateY(0);
   }
 
@@ -232,6 +269,13 @@ const base = import.meta.env.BASE_URL;
     font-size: 1.1rem;
     font-weight: 500;
     color: var(--text-secondary);
+    width: 100%;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
   }
 
   .mobile-nav-link:hover {
@@ -239,11 +283,38 @@ const base = import.meta.env.BASE_URL;
   }
 
   .mobile-cta {
-    width: 80%;
+    width: min(100%, 280px);
+    margin-top: 0.75rem;
     justify-content: center;
   }
 
+  @media (max-width: 1024px) {
+    .desktop-menu {
+      gap: 1.5rem;
+    }
+
+    .logo {
+      margin-bottom: 0.7rem;
+    }
+
+    .logo-img {
+      height: 76px;
+    }
+  }
+
   @media (max-width: 768px) {
+    .logo {
+      margin-bottom: 0.45rem;
+      max-width: calc(100% - 56px);
+      overflow: hidden;
+    }
+
+    .logo-img {
+      height: 60px;
+      width: auto;
+      max-width: 100%;
+    }
+
     .desktop-menu {
       display: none;
     }
@@ -264,6 +335,12 @@ const base = import.meta.env.BASE_URL;
     .mobile-menu-toggle.active .bar:nth-child(3) {
       transform: translateY(-8px) rotate(-45deg);
       background-color: var(--accent-mint);
+    }
+  }
+
+  @media (max-width: 400px) {
+    .logo-img {
+      height: 52px;
     }
   }
 </style>

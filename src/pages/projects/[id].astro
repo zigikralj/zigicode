@@ -73,7 +73,7 @@ const base = import.meta.env.BASE_URL;
 
 <style>
   .case-study-page {
-    padding: calc(var(--header-height) + 4rem) 0 5rem 0;
+    padding: calc(var(--header-height) + env(safe-area-inset-top, 0px) + 4rem) 0 5rem 0;
     min-height: 80vh;
   }
 
@@ -85,6 +85,7 @@ const base = import.meta.env.BASE_URL;
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
+    min-height: 44px;
     font-family: var(--font-display);
     font-size: 0.85rem;
     font-weight: 600;
@@ -127,6 +128,8 @@ const base = import.meta.env.BASE_URL;
     border: 1px solid var(--accent-mint-tint-border);
     padding: 0.35rem 0.9rem;
     border-radius: 999px;
+    max-width: 100%;
+    text-align: center;
   }
 
   .tags-row {
@@ -147,7 +150,8 @@ const base = import.meta.env.BASE_URL;
   }
 
   .case-study-header h1 {
-    font-size: 2.6rem;
+    font-size: clamp(1.5rem, 1.05rem + 2.4vw, 2.6rem);
+    overflow-wrap: break-word;
     margin-bottom: 1rem;
   }
 
@@ -159,7 +163,7 @@ const base = import.meta.env.BASE_URL;
 
   .metrics-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
     gap: 1rem;
     list-style: none;
   }
@@ -189,11 +193,15 @@ const base = import.meta.env.BASE_URL;
   }
 
   .case-study-body :global(h2) {
-    font-size: 1.45rem;
+    font-size: clamp(1.15rem, 1rem + 0.8vw, 1.45rem);
     margin-top: 2rem;
     margin-bottom: 0.85rem;
     color: var(--text-primary);
     display: block;
+  }
+
+  .case-study-body :global(a) {
+    overflow-wrap: anywhere;
   }
 
   .case-study-body :global(h2:first-child) {
@@ -229,13 +237,29 @@ const base = import.meta.env.BASE_URL;
   }
 
   @media (max-width: 768px) {
-    .case-study-header,
-    .case-study-body {
-      padding: 1.75rem;
+    .case-study-page {
+      padding: calc(var(--header-height) + env(safe-area-inset-top, 0px) + 2rem) 0 3.5rem 0;
     }
 
-    .case-study-header h1 {
-      font-size: 2rem;
+    .case-study-header,
+    .case-study-body {
+      padding: 1.5rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .case-study-header,
+    .case-study-body {
+      padding: 1.25rem;
+    }
+
+    .case-study-body :global(ul) {
+      margin-left: 1.1rem;
+    }
+
+    .external-links .btn,
+    .case-study-cta .btn {
+      width: 100%;
     }
   }
 </style>

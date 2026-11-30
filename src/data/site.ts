@@ -121,7 +121,7 @@ export const contactChannels: ContactChannel[] = [
     icon: '✉️',
     label: 'Email',
     displayValue: 'nemanja.stanojevic.kv@gmail.com',
-    href: 'mailto: nemanja.stanojevic.kv@gmail.com',
+    href: 'mailto:nemanja.stanojevic.kv@gmail.com',
   },
   // {
   //   // TODO: replace placeholder phone number
