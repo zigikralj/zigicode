@@ -1,3 +1,6 @@
+import type { ImageMetadata } from 'astro';
+import ekosFullLogo from '../assets/collaborators/logo_ekos_group.svg';
+
 export interface NavLink {
   label: string;
   href: string;
@@ -41,6 +44,7 @@ export interface SocialLink {
 export interface Partner {
   name: string;
   url: string;
+  logo?: ImageMetadata;
 }
 
 export const siteMeta = {
@@ -114,7 +118,13 @@ export const services: ServiceItem[] = [
   },
 ];
 
-export const partners: Partner[] = [{ name: 'EKOS GREEN GROUP', url: 'https://ekosgroup.rs/' }];
+export const partners: Partner[] = [
+  {
+    name: 'EKOS GREEN GROUP',
+    url: 'https://ekosgroup.rs/',
+    logo: ekosFullLogo,
+  },
+];
 
 export const contactChannels: ContactChannel[] = [
   {
