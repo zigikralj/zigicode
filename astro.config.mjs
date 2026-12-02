@@ -23,4 +23,14 @@ export default defineConfig({
       fallbacks: ['monospace'],
     },
   ],
+  vite: {
+    server: {
+      watch: {
+        awaitWriteFinish: {
+          stabilityThreshold: 100,
+          pollInterval: 25,
+        },
+      },
+    },
+  },
 });
