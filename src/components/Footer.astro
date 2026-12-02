@@ -124,6 +124,7 @@ const footerNavLinks = navLinks.filter((link) => !link.isCta);
 
   .footer-links {
     display: flex;
+    flex-wrap: wrap;
     gap: 4rem;
   }
 
@@ -144,6 +145,19 @@ const footerNavLinks = navLinks.filter((link) => !link.isCta);
   .link-group a {
     font-size: 0.9rem;
     color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+  }
+
+  @media (pointer: coarse) {
+    .link-group {
+      gap: 0.25rem;
+    }
+
+    .link-group a {
+      min-height: 44px;
+    }
   }
 
   .link-group a:hover {
@@ -171,13 +185,33 @@ const footerNavLinks = navLinks.filter((link) => !link.isCta);
   }
 
   @media (max-width: 768px) {
+    .footer {
+      margin-top: 2rem;
+      padding: 3rem 0 calc(1.5rem + env(safe-area-inset-bottom, 0px)) 0;
+    }
+
     .footer-container {
       flex-direction: column;
       gap: 2.5rem;
     }
 
+    .logo-img {
+      height: 68px;
+      max-width: 100%;
+    }
+
     .footer-links {
       gap: 3rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .logo-img {
+      height: 58px;
+    }
+
+    .footer-links {
+      gap: 2rem 2.5rem;
     }
   }
 </style>
